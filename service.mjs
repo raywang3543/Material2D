@@ -13,7 +13,7 @@ if (extra.length || (arg !== undefined && !/^[1-9]\d{0,4}$/.test(arg)) || port >
   process.exit(2);
 }
 if (Number(process.versions.node.split('.')[0]) < 24) {
-  console.error('Material2D 需要 Node.js 24 或更高版本及 npm。');
+  console.error('Material2D 需要 Node.js 24 或更高版本及 pnpm。');
   process.exit(1);
 }
 
@@ -34,8 +34,8 @@ if (response) {
 }
 
 try {
-  if (!existsSync('node_modules/vite/package.json')) {
-    execSync('npm ci --include=dev', { stdio: 'inherit' });
+  if (!existsSync('node_modules/.modules.yaml') || !existsSync('node_modules/vite/package.json')) {
+    execSync('pnpm install --frozen-lockfile --prod=false', { stdio: 'inherit' });
   }
   await ensureBuild();
   const { preview } = await import('vite');

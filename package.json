@@ -15,8 +15,8 @@
     "preview": "vite preview",
     "client": "node electron/launch.mjs",
     "client:dev": "node electron/launch.mjs --dev",
-    "client:pack": "npm run build && node electron/package.mjs",
-    "client:test": "npm run build && node --test electron/smoke.mjs",
+    "client:pack": "pnpm run build && node electron/package.mjs",
+    "client:test": "pnpm run build && node --test electron/smoke.mjs",
     "mcp": "node mcp/server.mjs",
     "mcp:test": "node --test mcp/test.mjs"
   },
@@ -36,5 +36,6 @@
     "vite": "8.4.4"
   },
   "main": "electron/main.cjs",
-  "productName": "Material2D"
+  "productName": "Material2D",
+  "packageManager": "pnpm@10.30.1"
 }

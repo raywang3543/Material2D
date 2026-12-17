@@ -7,7 +7,7 @@ export const previewPort = 7010;
 
 export async function ensureBuild() {
   const built = statSync('dist/index.html', { throwIfNoEntry: false });
-  const inputs = ['index.html', 'vite.config.js', 'web.mjs', 'package-lock.json'];
+  const inputs = ['index.html', 'vite.config.js', 'web.mjs', 'pnpm-lock.yaml'];
   for (const dir of ['src', 'public']) {
     inputs.push(dir, ...readdirSync(dir, { recursive: true }).map((path) => dir + '/' + path));
   }
