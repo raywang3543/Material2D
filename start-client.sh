@@ -9,7 +9,7 @@ if ! command -v node >/dev/null || ! command -v pnpm >/dev/null; then
   echo 'Material2D 需要 Node.js 24 和 pnpm。' >&2
   exit 1
 fi
-if [[ ! -f node_modules/.modules.yaml || ! -x node_modules/.bin/electron || ! -x node_modules/.bin/vite ]]; then
+if [[ ! -f node_modules/electron/shared-runtime.cjs || ! -x node_modules/.bin/electron || ! -x node_modules/.bin/vite ]]; then
   pnpm install --frozen-lockfile --prod=false
 fi
 exec node electron/launch.mjs "$@"

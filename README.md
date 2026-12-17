@@ -16,6 +16,8 @@ Windows 使用 `start-service.bat`。也可运行 `pnpm start`。脚本按需安
 
 ## Electron 桌面客户端
 
+独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
+
 在工具目录安装依赖后运行 `pnpm run client`。也可以使用 macOS / Linux 的 `./start-client.sh` 或 Windows 的 `start-client.bat`，脚本会在缺少依赖时运行 `pnpm install --frozen-lockfile`。首次安装依赖和下载 Electron 需要联网。
 
 - 普通启动会在缺少构建产物或源码更新时自动构建。桌面窗口直接从 `material2d://app/` 加载本地资源，无需打开网页服务。
