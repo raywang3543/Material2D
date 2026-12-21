@@ -1,10 +1,12 @@
-# Material2D · 2D 材质工坊
+# Material2D · 2D Material Workshop
 
-从一张普通图片生成高度图、切线空间法线贴图和镜面反射强度图，也可以导出 engine2d 的合并纹理。网页、Electron 桌面客户端、MCP 服务和 Node.js 命令行使用同一套 [生成算法](src/maps.js)。目录可独立复制，运行时无需 Flutter 或 SakuraGame 的其他工程。
+[简体中文](README.zh-CN.md)
 
-## 启动
+Generate height, tangent-space normal, and specular intensity maps from a single image, or export a packed texture for engine2d. The web app, Electron desktop client, MCP server, and Node.js CLI share the same [generation algorithm](src/maps.js). You can copy this directory independently. The tool runs without Flutter or other SakuraGame projects.
 
-使用 Node.js 24 或更高版本和 pnpm 10.30.1。克隆仓库后，在项目根目录启动网页服务。
+## Getting started
+
+Use Node.js 24 or later and pnpm 10.30.1. After cloning the repository, start the web server from the project root.
 
 ```sh
 git clone https://github.com/raywang3543/Material2D.git
@@ -12,22 +14,22 @@ cd Material2D
 ./start-service.sh
 ```
 
-Windows 使用 `start-service.bat`。也可运行 `pnpm start`。脚本按需安装依赖和构建网页，默认地址为 [http://127.0.0.1:7010/](http://127.0.0.1:7010/)。重复启动会显示已有服务地址，其他服务占用端口时会报错。可指定端口，例如 `./start-service.sh 17010` 或 `start-service.bat 17010`。按 Ctrl+C 停止。使用 `pnpm run build` 可生成 `dist/`，通过 HTTP 静态服务加载。网页在浏览器本地解码、计算并导出，图片不会发送到服务器。
+On Windows, use `start-service.bat`. You can also run `pnpm start`. The scripts install dependencies and build the web app as needed. The default address is [http://127.0.0.1:7010/](http://127.0.0.1:7010/). Running the command again prints the existing server address. If another service owns the port, startup fails. Specify a port with `./start-service.sh 17010` or `start-service.bat 17010`. Press Ctrl+C to stop. Run `pnpm run build` to produce `dist/` for static HTTP hosting. The browser decodes, processes, and exports images locally without uploading them to the server.
 
-## Electron 桌面客户端
+## Electron desktop client
 
-独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
+For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the six tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
 
-在工具目录安装依赖后运行 `pnpm run client`。也可以使用 macOS / Linux 的 `./start-client.sh` 或 Windows 的 `start-client.bat`，脚本会在缺少依赖时运行 `pnpm install --frozen-lockfile`。首次安装依赖和下载 Electron 需要联网。
+Install dependencies in the tool directory and run `pnpm run client`. Alternatively, use `./start-client.sh` on macOS or Linux or `start-client.bat` on Windows. These scripts run `pnpm install --frozen-lockfile` if dependencies are missing. Initial dependency installation and Electron download require internet access.
 
-- 普通启动会在缺少构建产物或源码更新时自动构建。桌面窗口直接从 `material2d://app/` 加载本地资源，无需打开网页服务。
-- 使用「文件」菜单打开图片、导出全部贴图，或打开从 MCP 复制的材质链接。打开图片用 ⌘/Ctrl+O，导出全部用 ⌘/Ctrl+Shift+S。
-- 开发时先运行 `pnpm run dev`，再在另一个终端运行 `pnpm run client:dev`，连接 7009 端口的 Vite 服务。
-- `pnpm run client:pack` 在 `release/` 中生成当前平台与架构的应用，重建时替换同一目标目录。应用可独立运行，只含桌面编辑器。macOS 使用本机临时签名，未做 Apple 公证。
+- A normal launch rebuilds automatically if build artifacts are missing or the source has changed. The desktop window loads local resources from `material2d://app/` without a web server.
+- Use the File menu to open an image, export all maps, or load a material link copied from MCP. Press ⌘/Ctrl+O to open an image or ⌘/Ctrl+Shift+S to export all maps.
+- For development, run `pnpm run dev` and then `pnpm run client:dev` in a second terminal to connect to Vite on port 7009.
+- Run `pnpm run client:pack` to create an app for the current platform and architecture in `release/`. Rebuilding replaces the same target directory. The standalone app contains only the desktop editor. macOS builds use a local ad hoc signature and have no Apple notarization.
 
-## MCP 接入
+## MCP integration
 
-Material2D 提供本机 stdio 服务。完成 `pnpm install --frozen-lockfile` 后，将 [mcp/mcp.json](mcp/mcp.json) 的 `material2d` 条目合并到客户端的 `mcpServers` 中，把脚本路径换成本机绝对路径。若桌面宿主找不到 Node.js，将 `command` 也换成 Node.js 24 可执行文件的绝对路径。
+Material2D provides a local stdio server. After running `pnpm install --frozen-lockfile`, merge the `material2d` entry from [mcp/mcp.json](mcp/mcp.json) into your client's `mcpServers` and replace the script path with its absolute local path. If the desktop host cannot find Node.js, set `command` to the absolute path of the Node.js 24 executable as well.
 
 ```json
 {
@@ -40,20 +42,20 @@ Material2D 提供本机 stdio 服务。完成 `pnpm install --frozen-lockfile` �
 }
 ```
 
-客户端会自动启动服务，网页和 Electron 均可关闭。手动调试可用 `pnpm run mcp`，它会等待标准输入。配置宿主时直接用 `node` 启动脚本，避免 pnpm 日志混入协议输出。
+The client starts the server automatically. Both the browser and Electron can stay closed. For manual debugging, run `pnpm run mcp`, which waits for standard input. Configure the host to launch the script directly with `node` to keep pnpm logs out of the protocol stream.
 
-| 工具 | 用途 |
+| Tool | Purpose |
 | --- | --- |
-| `list_material_options` | 查看材质预设、通道约定、材质和光照参数范围及默认值 |
-| `image_info` | 读取格式、字节数、透明通道和校正旋转后的尺寸 |
-| `preview_material` | 返回 PNG 预览，`view` 默认为 `lit`，也可选下方四种贴图之一。长边上限 `maxEdge` 默认 640，可设为 32–1024 |
-| `generate_maps` | 以 base64 返回原尺寸 PNG 和参数 JSON，编码前总计最多 4 MiB |
-| `export_maps` | 向指定的 `outputDir` 写入原尺寸 PNG 和参数 JSON，返回绝对路径。检测到同名文件会拒绝导出 |
-| `create_editor_link` | 创建包含材质和光照参数的网页或桌面链接，供继续调整 |
+| `list_material_options` | List material presets, channel conventions, parameter ranges, and defaults for materials and lighting |
+| `image_info` | Read the format, byte count, alpha information, and dimensions after orientation correction |
+| `preview_material` | Return a PNG preview. The `view` field defaults to `lit` or can select one of the four maps below. The longest edge `maxEdge` defaults to 640 and accepts 32–1024 |
+| `generate_maps` | Return full-size PNGs and parameter JSON as base64, up to 4 MiB total before encoding |
+| `export_maps` | Write full-size PNGs and parameter JSON to `outputDir` and return absolute paths. Export fails if any target file already exists |
+| `create_editor_link` | Create a web or desktop link with material and lighting settings for further editing |
 
-图片输入使用本地 `path`、纯 `base64` 或 `"example": "court"` 三选一。建议使用绝对路径。MCP 接受 32 MiB 以内的 PNG、JPEG、WebP 和 AVIF。服务按宿主进程权限访问本机文件，只有 `export_maps` 会写入文件。预览、内嵌图片和生成结果会返回给调用方。
+Supply one image source, using a local `path`, raw `base64`, or `"example": "court"`. Prefer absolute paths. MCP accepts PNG, JPEG, WebP, and AVIF images up to 32 MiB. The server accesses local files with the host process's permissions. Only `export_maps` writes files. Previews, embedded images, and generated results go back to the caller.
 
-例如，向 `preview_material` 传入以下参数即可预览「萤火遗庭」石材。光源位置以左上角为原点，x、y 范围为 0 到 1。光源高度 27 表示图片长边的 27%。
+For example, pass the following arguments to `preview_material` to preview stone from Firefly Courtyard. Light coordinates x and y range from 0 to 1 with the origin at the top left. A light height of 27 means 27% of the image's longer side.
 
 ```json
 {
@@ -64,9 +66,9 @@ Material2D 提供本机 stdio 服务。完成 `pnpm install --frozen-lockfile` �
 }
 ```
 
-要继续编辑，向 `create_editor_link` 传入相同参数。默认链接指向 `http://127.0.0.1:7010/`，需先启动网页服务。使用其他端口时，将 `baseUrl` 设为实际地址。桌面端增加 `"baseUrl": "material2d://app/"`，复制返回的完整 URL，在「文件 → 打开剪贴板中的材质链接」中载入。省略图片来源会沿用当前图片，指定 `court` 会切回内置示例。通过路径或 base64 提供的图片最多 1 MiB，原始图片会嵌入链接，分享前请确认内容适合公开。
+To continue editing, pass the same arguments to `create_editor_link`. The default link points to `http://127.0.0.1:7010/`, which requires a running web server. For another port, set `baseUrl` to the actual address. On desktop, add `"baseUrl": "material2d://app/"`, copy the full URL, and choose File → Open Material Link from Clipboard. Omitting the source keeps the current image. Specifying `court` restores the built-in example. Images supplied via path or base64 can be up to 1 MiB. The link embeds the original image, so check its contents before sharing.
 
-要导出，向 `export_maps` 传入以下参数，替换输入和输出路径。省略 `maps` 将生成 `height`、`normal`、`specular`、`engine2d` 四张贴图。光照只影响预览，无需传给导出工具。
+To export, pass the following arguments to `export_maps` with your own input and output paths. Omit `maps` to generate all four maps, `height`, `normal`, `specular`, and `engine2d`. Lighting affects only the preview and can be omitted from export calls.
 
 ```json
 {
@@ -78,38 +80,38 @@ Material2D 提供本机 stdio 服务。完成 `pnpm install --frozen-lockfile` �
 }
 ```
 
-## 调整材质
+## Adjust the material
 
-1. 启动时会打开「萤火遗庭」的原图。点「打开图片」、拖入图片或粘贴剪贴板图片。建议使用 PNG、JPEG 或 WebP，支持透明背景。每边最多 8192 像素，总像素不超过 16,777,216。动画按静态图片处理。
-2. 选择通用、粗糙石材、抛光金属、细纹织物预设。滑块旁的数值可以直接编辑。切换底部缩略图检查各张贴图，点「对比」后拖动分界线，左边显示原图。亮处应当凹陷时打开「反转高度」。
-3. 在光照预览中拖动光源，或点「自动环绕」。点准星隐藏光源标记。用滚轮缩放，点缩放百分比查看 100% 视图，按住空格或鼠标中键拖动平移。光照设置里的灯高和半径按图片长边的百分比计算。
-4. 在「导出贴图」中选择单张 PNG，或下载含四张 PNG 和材质参数 JSON 的 ZIP。把 JSON 拖回窗口或点预设右侧的文件按钮恢复参数。换图时保留材质参数，重置按钮回到选中的预设。光源位置及光照设置只影响预览。
+1. The editor opens with the original Firefly Courtyard image. Click Open Image, drop a file, or paste an image from the clipboard. PNG, JPEG, and WebP are recommended. Transparent backgrounds are supported. Images are limited to 8192 pixels per side and 16,777,216 pixels total. Animations are treated as still images.
+2. Choose General, Rough Stone, Polished Metal, or Fine Fabric. Edit the values beside the sliders directly. Use the thumbnails at the bottom to inspect individual maps. Click Compare and drag the divider to see the original on the left. Enable Invert Height if bright areas should appear recessed.
+3. Drag the light in the preview or click Auto Orbit. Click the crosshair to hide its marker. Zoom with the wheel and click the zoom percentage for a 100% view. Hold Space while dragging or drag with the middle button to pan. Light height and radius are percentages of the image's longer side.
+4. In Export Maps, choose a single PNG or download a ZIP containing all four PNGs and material parameter JSON. Drop the JSON back into the window or use the file button beside the presets to restore settings. Switching images keeps material settings. Reset restores the selected preset. Light position and settings affect only the preview.
 
-| 参数 | 效果 |
+| Parameter | Effect |
 | --- | --- |
-| 高度对比、平滑半径 | 拉开或压缩灰度层次，按原图像素抑制笔触和噪点 |
-| 凹凸强度、细节保留 | 调整法线倾角，以及细节与大范围起伏的混合比例 |
-| 翻转绿通道 | 将标准法线图从 Y 向下改为 Y 向上。合并贴图始终保持 engine2d 默认方向 |
-| 亮度阈值、反射强度 | 限制反光区域、调节其亮度，与高度反转独立 |
-| 平铺边界 | 从图片另一边取样。适合原本可平铺的素材，无法修复原图自身的接缝 |
+| Height contrast, smoothing radius | Expand or compress the grayscale range and suppress brush strokes and noise at the original pixel scale |
+| Bump strength, detail retention | Adjust normal tilt and the balance of fine detail and broad relief |
+| Flip green channel | Switch the standard normal map from Y-down to Y-up. Packed maps always use engine2d's default orientation |
+| Brightness threshold, specular intensity | Restrict reflective regions and adjust their brightness independently of height inversion |
+| Tile edges | Sample across opposite edges. Use for tileable assets. Existing seams in the source remain visible |
 
-### 文件格式
+### File formats
 
-所有贴图均为原尺寸 8 位 RGBA PNG，保留源图透明度。法线等数据纹理应按线性数值读取，避免做颜色校正或有损压缩。
+All maps are full-size 8-bit RGBA PNGs that preserve source alpha. Read data textures such as normals as linear values and avoid color correction or lossy compression.
 
-| 文件后缀 | 通道含义 |
+| File suffix | Channel meaning |
 | --- | --- |
-| `_height.png` | 黑低白高，RGB 三通道相同 |
-| `_normal.png` | RGB 对应 XYZ，映射范围为 [-1, 1]。默认 X 向右、Y 向下、Z 朝向观察者 |
-| `_specular.png` | 黑色无镜面反光，白色反光最强。灰度值为强度遮罩 |
-| `_engine2d.png` | RG 存储法线 XY，B 存储镜面强度，运行时重建正 Z |
-| `_material.json` | 可由网页和命令行复用的材质参数 |
+| `_height.png` | Black is low and white is high. All three RGB channels are identical |
+| `_normal.png` | RGB encodes XYZ in the range [-1, 1]. By default X points right, Y down, and Z toward the viewer |
+| `_specular.png` | Black means no specular reflection and white means maximum reflection. Grayscale values mask intensity |
+| `_engine2d.png` | RG stores normal XY and B stores specular intensity. Reconstruct positive Z at runtime |
+| `_material.json` | Material parameters shared by the web app and CLI |
 
-在 engine2d 中将合并图解码为 `ui.Image`，用 `lights.add(NormalSurface(image: map, bounds: worldRect, encoding: NormalEncoding.rgSpecular))` 加到光照层。矩形要与底图对齐。生成时已应用凹凸强度，初次接入建议保持 `normalStrength: 1` 和 `flipY: false`。光源、阴影和环境色仍由场景单独配置。
+In engine2d, decode the packed map as a `ui.Image` and add it to the lighting layer with `lights.add(NormalSurface(image: map, bounds: worldRect, encoding: NormalEncoding.rgSpecular))`. Align its rectangle with the base image. Generation already applies bump strength, so start with `normalStrength: 1` and `flipY: false`. Configure lights, shadows, and ambient color separately in the scene.
 
-## 命令行
+## Command line
 
-在工具目录运行。默认生成到原图旁的 `<图片名>-maps/`，同名输出会被覆盖。使用 `--out` 指定其他目录。
+Run commands in the tool directory. By default, output goes to `<image-name>-maps/` beside the source and replaces files with matching names. Use `--out` to select another directory.
 
 ```sh
 pnpm run bake public/court.webp --preset stone --out ./out
@@ -117,21 +119,21 @@ node cli.js public/court.webp --config ./out/court_material.json --out ./out-cop
 node cli.js --help
 ```
 
-`--preset` 可选 `general`、`stone`、`metal`、`fabric`。`--config` 接受完整参数或部分覆盖值，优先于预设。例如生成较浅的浮雕，同时保留小范围亮点。
+Set `--preset` to `general`, `stone`, `metal`, or `fabric`. A full or partial configuration supplied with `--config` overrides the preset. This example creates shallower relief while retaining small highlights.
 
 ```json
 { "strength": 2.5, "smooth": 1, "threshold": 65, "gain": 1.4 }
 ```
 
-## 处理流程和限制
+## Processing and limitations
 
-- 先从亮度估算高度，按透明度加权做两种尺度的可分离滑动平均，再用左右和上下高度差计算单位法线。镜面遮罩来自亮度的平滑阈值。算法不依赖某个场景的坐标、固定色域或图片尺寸。
-- 单张图片无法唯一确定真实高度或材质。画进原图的阴影、白色印花都可能误导算法。优先使用光照均匀的底色图，必要时在外部修整灰度图。「萤火遗庭」原演示对铜饰和石缝另有专用规则，通用预设会产生不同的结果。
-- 网页通过 Web Worker 计算材质，光源移动只更新光照。WebGL 2 使用 Lambert 漫反射与 Blinn–Phong 镜面高光，禁用 WebGL 时使用 Canvas 2D。预览不模拟具体游戏的环境遮罩、遮挡物及投影。
-- 大图预览最多约 210 万像素，长边最多 1800 像素，Canvas 2D 回退模式长边最多 780 像素。缩小时底栏标明预览尺寸。导出时重新按完整分辨率生成，细节可能与小预览有差异。浏览器与 Sharp 对不同色彩空间、半透明像素的解码也可能略有差异。
+- The algorithm estimates height from luminance and applies alpha-weighted separable moving averages at two scales. Horizontal and vertical height differences yield unit normals. A smooth luminance threshold produces the specular mask. The algorithm works independently of scene coordinates, a fixed color range, or image size.
+- A single image cannot uniquely determine actual height or material. Painted shadows and white prints can mislead the algorithm. Prefer evenly lit base-color images and retouch the grayscale map externally if needed. The original Firefly Courtyard demo uses special rules for bronze ornaments and stone joints, so the general presets give different results.
+- The web app computes materials in a Web Worker. Moving the light updates only the lighting. WebGL 2 uses Lambert diffuse shading and Blinn–Phong highlights, with a Canvas 2D fallback when WebGL is disabled. The preview omits game-specific ambient masks, occluders, and cast shadows.
+- Large previews are capped at about 2.1 megapixels and 1800 pixels on the longer side, or 780 pixels in Canvas 2D fallback mode. The bottom bar shows the reduced preview dimensions. Export regenerates maps at full resolution, so details can differ. Browsers and Sharp may also decode color spaces and partially transparent pixels slightly differently.
 
-## 验证
+## Verification
 
-`pnpm test` 覆盖高度和法线方向、透明边缘、反光、平铺、参数校验、CLI、EXIF 旋转、参数回读和 MCP 子进程调用。单测 MCP 可运行 `pnpm run mcp:test`。在有桌面环境的机器上运行 `pnpm run client:test`，验证真实 Electron 窗口中的链接、光照、预览和 PNG 导出。`pnpm run build` 检查浏览器端与 Worker 的生产构建。
+Run `pnpm test` to check height and normal direction, transparent edges, specular response, tiling, parameter validation, CLI behavior, EXIF orientation, parameter round trips, and MCP subprocess calls. Use `pnpm run mcp:test` for MCP alone. On a desktop system, run `pnpm run client:test` to verify links, lighting, previews, and PNG export in a real Electron window. Run `pnpm run build` to check production builds for the browser and Worker.
 
-示例 [court.webp](public/court.webp) 取自 [SakuraGame](https://github.com/raywang3543/SakuraGame) 的 apidemo「萤火遗庭」的生成底图，随工具提供以便离线试用。
+The [court.webp](public/court.webp) example comes from the generated base image for the Firefly Courtyard API demo in [SakuraGame](https://github.com/raywang3543/SakuraGame). It is bundled for offline testing.
