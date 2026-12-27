@@ -6,7 +6,7 @@ Generate height, tangent-space normal, and specular intensity maps from a single
 
 ## Getting started
 
-Use Node.js 24 or later and pnpm 10.30.1. After cloning the repository, start the web server from the project root.
+Use Node.js 24.x and pnpm 10.30.1. After cloning the repository, start the web server from the project root.
 
 ```sh
 git clone https://github.com/raywang3543/Material2D.git

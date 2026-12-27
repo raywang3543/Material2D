@@ -6,7 +6,7 @@
 
 ## 启动
 
-使用 Node.js 24 或更高版本和 pnpm 10.30.1。克隆仓库后，在项目根目录启动网页服务。
+使用 Node.js 24.x 和 pnpm 10.30.1。克隆仓库后，在项目根目录启动网页服务。
 
 ```sh
 git clone https://github.com/raywang3543/Material2D.git
