@@ -8,32 +8,32 @@
   },
   "scripts": {
     "start": "node service.mjs",
-    "build": "vite build",
+    "build": "node tooling/setup.mjs compile build",
     "bake": "node cli.js",
-    "test": "node --test test/*.test.js mcp/test.mjs",
-    "dev": "vite",
-    "preview": "vite preview",
+    "test": "node tooling/setup.mjs dev && node --test test/*.test.js mcp/test.mjs",
+    "dev": "node tooling/setup.mjs dev && vite",
+    "preview": "node tooling/serve.mjs",
     "client": "node electron/launch.mjs",
     "client:dev": "node electron/launch.mjs --dev",
-    "client:pack": "pnpm run build && node electron/package.mjs",
-    "client:test": "pnpm run build && node --test electron/smoke.mjs",
+    "client:pack": "node tooling/setup.mjs compile client:pack",
+    "client:test": "node tooling/setup.mjs dev && pnpm run build && node --test electron/smoke.mjs",
     "mcp": "node mcp/server.mjs",
-    "mcp:test": "node --test mcp/test.mjs"
+    "mcp:test": "node tooling/setup.mjs dev && node --test mcp/test.mjs",
+    "setup:runtime": "node tooling/setup.mjs runtime",
+    "setup:build": "node tooling/setup.mjs build",
+    "setup:dev": "node tooling/setup.mjs dev",
+    "internal:build": "vite build",
+    "internal:client:pack": "vite build && node electron/package.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
     "fast-png": "8.0.0",
     "fflate": "0.8.4",
-    "lucide": "1.94.0",
     "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@electron/packager": "20.3.1",
-    "@modelcontextprotocol/client": "2.5.0",
-    "electron": "45.6.1",
-    "playwright-core": "1.66.0",
-    "vite": "8.4.4"
+    "electron": "45.6.1"
   },
   "main": "electron/main.cjs",
   "productName": "Material2D",

@@ -3,13 +3,8 @@ setlocal EnableExtensions DisableDelayedExpansion
 if /i "%~1"=="--help" goto usage
 if /i "%~1"=="-h" goto usage
 pushd "%~dp0" || exit /b 1
-if not exist "node_modules\electron\shared-runtime.cjs" goto install
-if not exist "node_modules\.bin\electron.cmd" goto install
-if exist "node_modules\.bin\vite.cmd" goto launch
-:install
-call pnpm install --frozen-lockfile --prod=false
+node tooling\setup.mjs ensure
 if errorlevel 1 goto failed
-:launch
 node electron\launch.mjs %*
 set "rc=%errorlevel%"
 popd

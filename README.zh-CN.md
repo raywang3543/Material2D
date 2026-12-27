@@ -16,9 +16,15 @@ cd Material2D
 
 Windows 使用 `start-service.bat`。也可运行 `pnpm start`。脚本按需安装依赖和构建网页，默认地址为 [http://127.0.0.1:7010/](http://127.0.0.1:7010/)。重复启动会显示已有服务地址，其他服务占用端口时会报错。可指定端口，例如 `./start-service.sh 17010` 或 `start-service.bat 17010`。按 Ctrl+C 停止。使用 `pnpm run build` 可生成 `dist/`，通过 HTTP 静态服务加载。网页在浏览器本地解码、计算并导出，图片不会发送到服务器。
 
+## 依赖管理
+
+首次运行 `pnpm install --frozen-lockfile` 只安装运行依赖。网页和桌面端复用 `dist/`。MCP 和命令行可直接运行，无需构建页面。MCP 请求不会逐次安装依赖。默认环境下，构建成功或失败后都会清理临时依赖。
+
+频繁构建用 `pnpm run setup:build` 保留构建工具。开发和测试用 `pnpm run setup:dev` 保留完整依赖，测试脚本也会自动启用。开发结束或从旧版完整安装升级时，运行 `pnpm run setup:runtime`，保留构建产物、pnpm 共享存储和 Electron。
+
 ## Electron 桌面客户端
 
-独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
+独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，七个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
 
 在工具目录安装依赖后运行 `pnpm run client`。也可以使用 macOS / Linux 的 `./start-client.sh` 或 Windows 的 `start-client.bat`，脚本会在缺少依赖时运行 `pnpm install --frozen-lockfile`。首次安装依赖和下载 Electron 需要联网。
 

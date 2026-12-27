@@ -1,6 +1,5 @@
-import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { ensureBuild, host, previewPort } from './web.mjs';
+import { serve } from './tooling/serve.mjs';
+import { host, previewPort } from './web.mjs';
 
 const [arg, ...extra] = process.argv.slice(2);
 if (arg === '-h' || arg === '--help') {
@@ -13,7 +12,7 @@ if (extra.length || (arg !== undefined && !/^[1-9]\d{0,4}$/.test(arg)) || port >
   process.exit(2);
 }
 if (Number(process.versions.node.split('.')[0]) < 24) {
-  console.error('Material2D 需要 Node.js 24 或更高版本及 pnpm。');
+  console.error('Material2D 需要 Node.js 24 及 pnpm。');
   process.exit(1);
 }
 
@@ -34,13 +33,7 @@ if (response) {
 }
 
 try {
-  if (!existsSync('node_modules/.modules.yaml') || !existsSync('node_modules/vite/package.json')) {
-    execSync('pnpm install --frozen-lockfile --prod=false', { stdio: 'inherit' });
-  }
-  await ensureBuild();
-  const { preview } = await import('vite');
-  const server = await preview({ preview: { port, strictPort: true } });
-  server.printUrls();
+  await serve(port);
 } catch (error) {
   console.error('Material2D 启动失败', error.message);
   process.exitCode = 1;

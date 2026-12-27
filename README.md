@@ -16,9 +16,15 @@ cd Material2D
 
 On Windows, use `start-service.bat`. You can also run `pnpm start`. The scripts install dependencies and build the web app as needed. The default address is [http://127.0.0.1:7010/](http://127.0.0.1:7010/). Running the command again prints the existing server address. If another service owns the port, startup fails. Specify a port with `./start-service.sh 17010` or `start-service.bat 17010`. Press Ctrl+C to stop. Run `pnpm run build` to produce `dist/` for static HTTP hosting. The browser decodes, processes, and exports images locally without uploading them to the server.
 
+## Dependency profiles
+
+On a fresh checkout, `pnpm install --frozen-lockfile` installs the runtime. Web and desktop reuse `dist/`. MCP and the CLI run without a web build. MCP requests reuse the running service. From the runtime profile, builds release temporary packages on success or failure.
+
+Use `pnpm run setup:build` to keep build tools or `pnpm run setup:dev` for the full development environment. Test scripts can select the latter automatically. After development or a previous full install, run `pnpm run setup:runtime` to remove local tooling and keep builds, the pnpm store and Electron.
+
 ## Electron desktop client
 
-For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the six tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
+For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the seven tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
 
 Install dependencies in the tool directory and run `pnpm run client`. Alternatively, use `./start-client.sh` on macOS or Linux or `start-client.bat` on Windows. These scripts run `pnpm install --frozen-lockfile` if dependencies are missing. Initial dependency installation and Electron download require internet access.
 
